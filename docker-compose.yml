@@ -2,4 +2,50 @@ name: p2-dotnet-angular
 
 services:
   db:
-    image: 
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: p2-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Your_password123"
+    volumes:
+      - p2_sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Your_password123 -Q 'SELECT 1' || /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Your_password123 -C -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks:
+      - p2-net
+    restart: always
+
+  backend:
+    build: ./webapi
+    container_name: p2-backend
+    ports:
+      - "8082:80"
+    environment:
+      DB_CONNECTION_STRING: "Server=db,1433;Database=testdb;User Id=sa;Password=Your_password123;TrustServerCertificate=True;"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - p2-net
+    restart: always
+
+  frontend:
+    build: ./angular
+    container_name: p2-frontend
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+    networks:
+      - p2-net
+    restart: always
+
+volumes:
+  p2_sqldata:
+
+networks:
+  p2-net:
+    driver: bridge
