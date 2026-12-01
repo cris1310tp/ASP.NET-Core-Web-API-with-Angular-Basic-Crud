@@ -1,0 +1,26 @@
+name: CI/CD Proyecto 2 - .NET Core y Angular
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Construir imágenes Docker
+        run: docker compose build
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Desplegar contenedores
+        run: docker compose up -d

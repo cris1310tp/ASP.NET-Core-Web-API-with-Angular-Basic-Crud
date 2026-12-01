@@ -17,7 +17,7 @@ export class ListOfCustomerComponent implements OnInit {
 
   ngOnInit() {
     this.getCustomers()
-    this.hubConn = new HubConnectionBuilder().withUrl('http://localhost:5000/hub/main').build()
+    this.hubConn = new HubConnectionBuilder().withUrl(`http://${window.location.hostname}:8082/hub/main`).build()
     this.hubConn.start().then(() => console.log('connection started!')).catch(err => console.log(`Error while establishing connection : ${err}`));
 
     this.hubConn.on('ReceiveChanges', () => {
